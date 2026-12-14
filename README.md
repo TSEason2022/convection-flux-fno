@@ -16,11 +16,9 @@ I trained Fourier neural operators on two-dimensional Rayleigh–Bénard convect
 
 The convective flux splits into transport by the horizontal mean flow and transport by fluctuations. A bar denotes a horizontal average, and a prime denotes the deviation from it.
 
-$$
-q_{\mathrm c} = \langle b u_y\rangle_{x,y}
-= \underbrace{\langle \bar b\,\bar u_y\rangle_y}_{\text{mean flow}}
-+ \underbrace{\langle b' u_y'\rangle_{x,y}}_{\text{covariance}}.
-$$
+```math
+q_{\mathrm c} = \langle b u_y\rangle_{x,y} = \underbrace{\langle \bar b\,\bar u_y\rangle_y}_{\text{mean flow}} + \underbrace{\langle b' u_y'\rangle_{x,y}}_{\text{covariance}}.
+```
 
 Incompressibility, horizontal periodicity and impermeable plates force the mean vertical velocity to vanish at every height. A neural forecast can violate that constraint. If the predicted plumes carry too little buoyancy, the mean flow can make up the difference. I tested this explanation by changing the training target to the covariance term while continuing to score the **total** flux.
 
