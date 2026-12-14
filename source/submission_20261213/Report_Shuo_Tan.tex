@@ -1,0 +1,269 @@
+% Official style distributed at https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2025}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Shuo Tan},pdftitle={Buoyancy-flux supervision can reward spurious mean flow in convection forecasts}}
+\newcommand{\Ra}{\mathrm{Ra}}
+\newcommand{\qc}{q_{\mathrm c}}
+\newcommand{\qf}{q_{\mathrm f}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\results}{../../generated}
+\newcommand{\art}{\results/report_analysis}
+\newcommand{\newart}{\results/submission_20261213}
+\newcommand{\rotations}{\results/covariance_flux_rotations/analysis}
+\makeatletter
+\let\tablerows\@@input
+\makeatother
+\title{Buoyancy-flux supervision can reward spurious\\mean flow in convection forecasts}
+\author{Shuo Tan\\University of California, Irvine\\EECS 195/221 \quad Machine Learning for Science \quad Fall 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can a penalty on buoyancy flux improve long forecasts of Rayleigh--Bénard convection? I compared Fourier neural operators trained with and without a flux penalty of weight 0.01. With uncorrected velocity, the penalty reduced one-step flux distribution error in all six pairs across two grids. By step 100 it increased the error in every pair. At weight 0.1, a spurious mean flow initially offset missing plume transport and later produced most of the excess flux. I therefore trained models to match only the transport by fluctuations. At weight 0.01 on the original coarse split, this halved the 100-step Wasserstein error in total convective flux, from 0.211 to 0.105 in training standard deviations. On two further splits it beat the full-flux penalty in five of six matched runs and field-only training in two.
+\end{abstract}
+
+\section{Introduction}
+In Rayleigh--Bénard convection a fluid layer is heated from below and cooled from above. Buoyant fluid rises while cooler fluid sinks. To estimate how much heat this motion transports, one needs the spatial average of buoyancy $b$ times vertical velocity $u_y$ in the nondimensional simulation. A narrow plume can carry substantial flux while occupying very few grid cells. A forecast trained to minimize average field error can therefore miss much of the transport.
+
+The forecast in Figure~\ref{fig:example} puts the two bright updrafts close to their observed positions. Yet averaging the maps on the right gives a flux 59\% above the reference. I had trained this model to penalize errors in precisely that quantity. Where did the extra flux come from?
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{\art/flux_example.pdf}
+\caption{A 100-step forecast at $\Ra=10^8$ and amplitude 0.6 on the $256\times64$ grid, using raw velocity feedback and flux weight 0.01. I chose the middle regime and amplitude, first test pattern (8) and first seed (20261116). Each column uses a common color scale.}
+\label{fig:example}
+\end{figure}
+
+\clearpage
+\section{Which motion carries the buoyancy?}
+\subsection{A physical constraint on the forecast}
+Write $\bar f(y)=\avg{f}_x$ for a horizontal average and $f'=f-\bar f$ for a fluctuation. Averaging the product $b u_y$ eliminates both cross terms because $\overline{b'}=\overline{u_y'}=0$. This gives
+\begin{equation}
+ \qc=\avg{b u_y}_{x,y}
+     =\underbrace{\avg{\bar b\,\bar u_y}_y}_{m}
+      +\underbrace{\avg{b'u_y'}_{x,y}}_{\qf}.
+ \label{eq:split}
+\end{equation}
+The net transport by layer-mean vertical motion is $m$. The horizontal covariance of buoyancy and vertical velocity, averaged over height, gives $\qf$. Buoyant updrafts and dense downdrafts can both contribute positively to $\qf$.
+
+Incompressibility gives $\partial_y\bar u_y=-\avg{\partial_x u_x}_x=0$ by horizontal periodicity. The plates are impermeable, so $\bar u_y=0$ there and hence at every height. Thus $\qc=\qf$ in the physical system. A neural forecast can shift an entire layer upward by a small amount. That changes $m$ while preserving the velocity differences between updrafts and downdrafts.
+
+For the forecast in Figure~\ref{fig:example}, $\hat m=0.001153$ and $\hat q_{\mathrm f}=0.002290$. The reference has $|m|<4\times10^{-11}$. The mean flow therefore accounts for 90.3\% of the excess flux in this example. At a shorter horizon the same term could help. If the model underestimates transport by fluctuations, adding a positive $\hat m$ could bring the total closer to the target. I tested for compensation on individual trajectories, then changed the loss to exclude mean-flow transport.
+
+\subsection{Related work}
+Fourier neural operators (FNOs) couple distant points through learned spectral multipliers \cite{fno}. McCabe et al.\ \cite{mccabe} studied how errors grow when a model consumes its own predictions. Here one particular error, a layer-wide shift in vertical velocity, can influence both the current loss and every later input. A divergence-free architecture such as clawNO \cite{claw} enforces a stronger constraint than the one I need to isolate that effect. Subtracting a single horizontal mean at each height lets me intervene directly on the term in Eq.~\eqref{eq:split}.
+
+Jiang et al.\ \cite{jiang} trained operators to preserve statistics of chaotic attractors. My question concerns a finite ensemble at a specified time. For each Rayleigh number, how closely does the distribution of forecast fluxes across initial conditions match the distribution in the simulations 100 frames later? Evaluating a fixed frame also lets me pair each forecast with its own reference and check where transport occurred.
+
+\section{Data and held-out initial conditions}
+I used the two-dimensional \texttt{rayleigh\_benard\_uniform} simulations from The Well \cite{well,data}, generated with Dedalus \cite{dedalus}. The domain is four units wide and one high, with periodic sides and no-slip plates. At Prandtl number one, I took every combination of five Rayleigh numbers ($10^6$ through $10^{10}$ in decades), five perturbation amplitudes (0.2 through 1.0 in steps of 0.2) and ten initial noise patterns. Each of the 250 trajectories has 200 frames of $(b,u_x,u_y,p)$ indexed 0--199. I used the supplied $512\times128$ grid and a $256\times64$ grid made by averaging each nonoverlapping $2\times2$ block of each field before computing flux.
+
+All ten initial noise patterns appear in both the public training and test files for this subset. To test forecasts from unseen patterns, I pooled the release splits and grouped the trajectories by their initial buoyancy. I subtracted each layer's mean, normalized the array to unit norm and matched it by cosine similarity to the ten patterns at $\Ra=10^6$ and unit amplitude. Every match exceeded 0.99999998.
+
+I kept every occurrence of a pattern together. Groups 0--5 supplied 150 training trajectories, 6--7 supplied 50 for validation and 8--9 supplied 50 for testing. Both test patterns occur at all five amplitudes, giving ten trajectories per Rayleigh number. The nominal time between frames is 0.25, with slight variation in the stored times.
+
+\clearpage
+\section{Forecasting experiment}
+\subsection{Four matched training conditions}
+A residual FNO takes four consecutive states, the vertical coordinate $2y-1$ and $(\log_{10}\Ra-8)/2$ as input. It predicts an increment to the most recent state. At each step I drop the oldest frame and append the prediction. Each of four width-32 blocks adds a spectral convolution to a pointwise linear map and applies GELU. The spectral branch uses $16\times8$ modes per horizontal sign band. I pad the vertical axis with 16 zeros on the coarse grid and 32 on the native grid, then crop before the output head. Both networks have 2.10 million real parameters.
+
+For each split and grid I standardized each channel using training frames 20--199. Let $z$ denote the four standardized fields, $N$ the number of grid points, and $s_r$ the training standard deviation of $\qc$ at Rayleigh number $r$ over the same frames. I converted predictions back to physical variables to compute flux. For one training window the loss was
+\begin{equation}
+ \mathcal L=\frac14\sum_{h=1}^4
+ \left[\frac{\|\hat z_h-z_h\|_2^2}{4N}
+       +\lambda\left(\frac{\hat q_h-q_h}{s_r}\right)^2\right].
+ \label{eq:loss}
+\end{equation}
+The four original conditions crossed the full-flux penalty ($q=\qc$) with a velocity correction (Table~\ref{tab:design}). In C and D I subtracted $\overline{\hat u_y}(y)$ from each predicted vertical velocity in physical units before computing either loss term and before feedback, during training and inference. Gradients pass through all four steps. The observed inputs and targets retain their measured values.
+\begin{table}[!ht]
+\centering
+\caption{The 24 planned runs. Each cell has three matched seeds on each of two grids. Comparisons along a row isolate the loss. Comparisons down a column isolate mean removal.}
+\label{tab:design}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Predicted velocity & Field only ($\lambda=0$) & Field + full flux ($\lambda=0.01$)\\
+\midrule
+Raw & A & B\\
+Horizontal mean removed & C & D\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Training and selection.}
+For each of eight windows per batch, I sampled a regime uniformly, then a training trajectory in that regime and a first target frame from 24--196, both uniformly. Adam used cosine decay from $10^{-3}$ to $10^{-5}$ and gradient norm clipping at one. The coarse and native runs used 60,700 and 21,500 updates, respectively. For each grid and seed (20261116, 20261117, 20261118), I matched initial weights and batch order across conditions. At initialization and every 100 updates, I evaluated four-step field MSE on all validation trajectories starting at target frames 40, 80, 120 and 160. I kept the checkpoint with the lowest error.
+
+\subsection{How I scored a rollout}
+Frames 96--99 initialize a free forecast through frame 199. I measured steps 1, 10, 50 and 100. The primary endpoint is step 100 on the coarse grid. Within each regime $r$, I sort the ten predicted and ten reference values of $\qc$ separately. With $(i)$ denoting rank, the score averages five scaled Wasserstein distances ($W_1$),
+\begin{equation}
+ J=\frac15\sum_r \frac{1}{10s_r}\sum_{i=1}^{10}
+       \big|\hat q_{\mathrm c,(i),r}-q_{\mathrm c,(i),r}\big|.
+ \label{eq:metric}
+\end{equation}
+For paired flux MSE, I retain trajectory identity and average $[(\hat q_{\mathrm c}-\qc)/s_r]^2$. Field NRMSE averages $\|\hat z-z\|_2/\sqrt{4N}$ over trajectories. Each metric weights regimes equally. Persistence copies frame 99. A second baseline uses the 30 training fluxes at the target frame in each regime. To compare equal probability masses, I repeat each sorted test value three times against the 30 sorted training values. This baseline supplies only a distribution.
+
+\paragraph{Decision rule.}
+Before evaluating the 24 planned runs, I set the following rule for B versus A and D versus C on each grid. The penalty had to lower $J$ in at least two of three seeds, with a negative median $\Delta J$. The median paired increase in field NRMSE could not exceed 5\%.
+
+\clearpage
+\section{Forecast accuracy in the 24 planned runs}
+\label{sec:planned}
+All 24 models beat persistence on field NRMSE at step 100, by 31--42\%. Only five beat persistence on $J$, and three beat the empirical training distribution. On each grid the empirical baseline had lower $J$ than any model averaged over seeds, despite knowing only the regime and target time.
+
+\begin{table}[!ht]
+\centering
+\caption{Errors at step 100 on test groups 8 and 9. Entries for the FNOs give the mean $\pm$ sample standard deviation over three training seeds. Lower is better. B and D use $\lambda=0.01$. C and D remove mean vertical flow. The two baselines are fixed within a grid.}
+\label{tab:main}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+Grid & Forecast & Field NRMSE & Flux distribution $J$\\
+\midrule
+\tablerows{\newart/factorial.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{The one-step gain reversed.}
+With raw velocity feedback, B reduced mean $J$ from 0.0439 to 0.0247 at step one on the coarse grid and from 0.0506 to 0.0248 on the native grid. By step 50, B had higher $J$ than A in all six pairs. That ordering persisted at step 100 (Table~\ref{tab:main}). At the three highest Rayleigh numbers, every seed on both grids showed the same deterioration (Figure~\ref{fig:regimes}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{\newart/regime_effects.pdf}
+\caption{Each cell shows the mean paired change in scaled $W_1$ at step 100 and the fraction of seeds with lower error. Teal indicates improvement. The same two test patterns recur across all five Rayleigh numbers. Rows compare the conditions in Table~\ref{tab:design}.}
+\label{fig:regimes}
+\end{figure}
+
+\paragraph{Effect of removing mean flow.}
+D improved on B in all six pairs. The interaction $(J_D-J_C)-(J_B-J_A)$ was negative in each pair, with medians $-0.080$ and $-0.145$ on the coarse and native grids. To isolate the benefit of the penalty after mean removal, I compared D with C. D lowered $J$ in only one coarse seed. Two native seeds improved, but the median paired increase in field NRMSE was 6.25\%. Neither grid met the joint criterion. Appendix~\ref{app:effects} reports paired effects and seed variation by regime. Appendix~\ref{app:extras} compares the grids on common targets.
+
+\clearpage
+\section{Why a larger penalty hurt forecasts with raw feedback}
+\label{sec:weight}
+\subsection{The three-weight comparison}
+The check-in reported $\lambda=0.1$ for a ten-trajectory pilot on a $128\times32$ grid. To measure the trade-off requested in the feedback, I added six coarse-grid fits at this weight after inspecting the planned runs. I used both feedback rules and kept the original seeds, data, update count and checkpoint selection.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{\art/coarse_weight_response.pdf}
+\caption{The cost of increasing the full-flux weight on test groups 8 and 9. Each thin line follows one training seed from $\lambda=0$ (circle) through 0.01 (triangle) to 0.1 (square). The thick line joins the three-seed means. Moving right increases field error. Moving up increases $J$.}
+\label{fig:weight}
+\end{figure}
+
+Without correction, raising the weight from 0 through 0.01 to 0.1 lowered mean one-step $J$ from 0.0439 to 0.0247 to 0.0185. At step 100 the order reversed, with $J$ rising from 0.1106 to 0.2108 to 0.6456. Relative to A, the strongest penalty lowered $J$ in all three seeds at step 10 but raised scaled $W_1$ in 14 of 15 seed--regime pairs at step 100.
+
+With correction, the strong penalty moved mean $J$ from 0.0934 to 0.0899 relative to C. Only one seed improved. Field NRMSE increased from 0.568 to 0.619 on average, and the median paired increase was 8.92\%. Even the small advantage in mean $J$ depended on how I weighted regimes. Recomputing $s_r$ on training frames 150--199, while holding all predictions fixed, changed the mean difference from $-0.0035$ to $+0.0165$.
+
+\subsection{When the mean flow cancels a plume error}
+With raw feedback and $\lambda=0.1$, the one-step bias in mean-flow transport was $+0.0213$ in training flux standard deviations, almost exactly offsetting the fluctuation bias of $-0.0200$. At step 100 both were positive, $+0.5898$ and $+0.0329$. But opposite average biases could come from different trajectories.
+
+I therefore scored each saved prediction twice. Write $e=(\hat q_{\mathrm f}-\qc)/s_r$ and $a=\hat m/s_r$. Restoring the mean flow changes squared error by $(e+a)^2-e^2=a^2+2ae$. At step one the mean cross term ($-0.001407$) outweighed the mean square ($+0.000805$). Restoring $a$ reduced error in 32, 35 and 34 of the 50 forecasts for the three seeds. Paired MSE fell from 0.00121 to 0.00061. At step 100 only 7, 9 and 12 forecasts improved, and MSE rose from 0.074 to 0.678.
+
+The same reversal was weaker at the original weight of 0.01. For B, restoring $\hat m$ lowered one-step MSE from 0.00139 to 0.00120 on average, with a gain in two seeds. At step 100 it raised MSE in all three seeds, from 0.0806 to 0.1387 on average, and raised $J$ from 0.123 to 0.211. For A, restoring $\hat m$ already raised one-step MSE from 0.00221 to 0.00549 (Table~\ref{tab:restoration}).
+
+\clearpage
+\section{Training on the flux carried by fluctuations}
+\label{sec:covariance}
+The comparison between B and D changes two things at once. The loss sees a corrected velocity, and the next forecast starts from a corrected state. I wanted to know how much of the change I could recover by altering only the loss.
+
+\subsection{A penalty insensitive to layer-wide drift}
+At fixed predicted buoyancy on a grid of $N$ points, varying vertical velocity at point $i$ gives
+\begin{equation}
+ \frac{\partial\hat q_{\mathrm c}}{\partial\hat u_{y,i}}=\frac{\hat b_i}{N},
+ \qquad
+ \frac{\partial\hat q_{\mathrm f}}{\partial\hat u_{y,i}}=
+ \frac{\hat b_i-\overline{\hat b}(y_i)}{N}.
+ \label{eq:gradient}
+\end{equation}
+The velocity gradient of $\hat q_{\mathrm f}$ sums to zero across each layer. For $\hat q_{\mathrm c}$, the fraction of squared gradient norm in the horizontal mean mode is $\avg{\overline{\hat b}^{\,2}}_y/\avg{\hat b^2}_{x,y}$. It averaged 97.1\% in the strong-penalty forecasts at step one and 96.4\% in the references. The background buoyancy profile alone makes the full flux sensitive to vertical drift. These numbers describe the derivative with respect to velocity. Parameter updates also depend on the network Jacobian, the field term and the other forecast steps.
+
+I retrained B with $q=\qf$ on both sides of the flux residual in Eq.~\eqref{eq:loss}. I kept $\lambda=0.01$, the full-flux scale $s_r$, the field loss and the raw velocity feedback. The field loss can still penalize drift. I call this \emph{covariance supervision}. Every model is evaluated on full convective flux $\qc$.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{\art/flux_objective_comparison.pdf}
+\caption{Raw-feedback forecasts on the original coarse split. Left, error $J$ in the distribution of full flux. Right, mean absolute transport $|\hat m|/s_r$ for the two flux penalties. Points show means and bars span all three seeds. Vertical axes are logarithmic. The four sampled steps are equally spaced for display.}
+\label{fig:objective}
+\end{figure}
+
+\subsection{The comparison depends on the baseline}
+Switching from full flux to covariance raised one-step $J$ in all three pairs, even as each model's field error fell. By step 10 the covariance models had lower mean $J$. At step 100, mean $|\hat m|/s_r$ fell 87\% relative to B, from 0.252 to 0.033. The RMS of $\overline{\hat u_y}$ over height, averaged over cases and seeds, fell from 0.00366 to 0.00138, still above A's 0.00124. Mean $J$ fell from 0.2108 to 0.1048 and paired flux MSE from 0.1387 to 0.0639. The three changes in field NRMSE were $-1.80\%$, $+1.32\%$ and $+2.53\%$.
+
+Compared with A, mean $J$ improved by just 0.0058. Covariance supervision lowered paired flux MSE in all three seeds, from $0.1074\pm0.0117$ to $0.0639\pm0.0113$ on average. Yet only one seed had lower $J$, and the median paired increase in field NRMSE was 5.27\%. All three covariance models had higher $J$ than persistence. Permuting predicted fluxes among trajectories at fixed $\Ra$ leaves $J$ unchanged and can move the paired error substantially.
+
+\clearpage
+\section{Do the results depend on which patterns were held out?}
+\label{sec:splits}
+I rotated the training, validation and test groups to 2--7/8--9/0--1 and then 4--9/0--1/2--3. For each split I recomputed training statistics and refit A, B and the covariance model on the coarse grid using all three seeds. I fixed the comparisons before fitting the six new covariance models. These 18 runs bring the total to 51.
+
+\begin{table}[!ht]
+\centering
+\caption{Full-flux distribution error $J$ on the three test splits. Values are means $\pm$ sample SD over training seeds. All models use raw feedback. Both auxiliary losses use $\lambda=0.01$.}
+\label{tab:splits}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrccc@{}}
+\toprule
+Test groups & Step & Field only & Full flux & Covariance\\
+\midrule
+\tablerows{\newart/splits.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Full-flux supervision beat field-only training on $J$ at step one in nine of nine pairs and at step 100 in one. Switching to covariance raised one-step $J$ in all six new pairs. Five of those six had lower $J$ at step 100. Only two beat the corresponding field-only model (Figure~\ref{fig:rotations}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{\rotations/matched_rotations.pdf}
+\caption{Covariance minus the indicated comparator, paired by split and seed. Negative changes in $J$ favor covariance. The panels use different horizontal scales.}
+\label{fig:rotations}
+\end{figure}
+
+\begin{table}[!ht]
+\centering
+\caption{Step-100 scaled $W_1$ by regime, covariance minus full flux, averaged over three seeds.}
+\label{tab:local}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Test groups & $\Ra=10^6$ & $10^7$ & $10^8$ & $10^9$ & $10^{10}$\\
+\midrule
+\tablerows{\newart/regimes.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On groups 0 and 1, the gain at $\Ra=10^9$ outweighed losses in all four other regimes (Table~\ref{tab:local}). All nine covariance fits reduced mean $|\hat m|/s_r$ relative to full flux. For seed 20261117 on groups 0 and 1, this quantity fell by 0.112, yet $J$ rose by 0.0106 and field NRMSE by 7.93\%.
+
+\clearpage
+\section{Discussion and limitations}
+\subsection{A good distribution can hide a misplaced plume}
+For the strong-penalty models I subtracted the mean velocity only from the saved step-100 forecasts. This single operation brought $J$ from 0.6456 to 0.0906, slightly below C's 0.0934. It leaves $u_y'$ exactly as it was. Any error in the location of the fluctuating transport survives intact.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{\newart/plume_maps.pdf}
+\caption{Local fluctuation transport $b'u_y'$ for the trajectory and seed of Figure~\ref{fig:example}, now with $\lambda=0.1$ and raw feedback. At step 100 the forecast misses the strong positive transport near $x=3.7$ in the lower half of the layer. The common scale saturates at $\pm0.05$ (0.98\% of pixels).}
+\label{fig:plumes}
+\end{figure}
+
+The spatial correlation between forecast and reference in Figure~\ref{fig:plumes} fell from 0.802 to $-0.117$. Across all 50 cases and three seeds, mean correlation fell from 0.795 to 0.151. C also gave more accurate vertical profiles of $\overline{b u_y}(y)$ than endpoint subtraction. Its mean absolute error over matched heights and trajectories was 0.349 versus 0.381 in training flux standard deviations. A heat budget would additionally require conduction and the change in stored buoyancy.
+
+\paragraph{Scope.}
+I had inspected two original test trajectories in the pilot ($\Ra=10^6$, amplitude 1). The later splits test patterns from the original training set and share four training patterns with each other. Each test set has only two patterns at Rayleigh numbers seen in training. Seed spread measures training variability \cite{variance}. Grid comparisons also mix resolution with update count. Selecting checkpoints by long-horizon validation flux changed D's wins over C from one to three on the original coarse split (Appendix~\ref{app:sensitivity}).
+
+\paragraph{Response to check-in feedback.}
+I expanded the pilot from 10 to 250 trajectories, completed all 24 planned fits and kept the 5\% field-error limit. Figure~\ref{fig:weight} shows the requested three-weight trade-off. On the coarse B checkpoints, replacing mean removal at inference with a discrete divergence-free projection lowered $J$ from 0.1067 to 0.1006 but raised field NRMSE from 0.5798 to 0.5971 (Appendix~\ref{app:sensitivity}).
+
+\section{Conclusion}
+At $\lambda=0.1$, the unphysical mean flow cut one-step squared flux error in half relative to removing it from the same forecasts. By step 100 it supplied most of the excess flux. Training on fluctuations reduced this contribution, but field-only training gave the lowest mean $J$ on both additional splits. Removing the mean flow at the endpoint still leaves the plume in Figure~\ref{fig:plumes} in the wrong place.
+
+\paragraph{Contributions and AI use.}
+I (Shuo Tan) carried out this individual project, including the experiments, analysis, presentation and writing. I used OpenAI Codex to help write and check code, recompute metrics from saved outputs, prepare figures, draft and revise the report, and test the reproducibility package.
+\label{endmain}
+\clearpage
+\input{references.tex}
+\clearpage
+\appendix
+\input{appendix.tex}
+\end{document}

@@ -1,0 +1,187 @@
+\section{Paired effects and additional physical metrics}
+\label{app:effects}
+The check-in described two preliminary validation runs of 20,000 updates each. In those runs adding the penalty raised step-100 validation $J$ from 0.1663 to 0.3461. I used this result to choose the weight for the four-arm experiment. Tables~\ref{tab:effects} and \ref{tab:secondary} use only the 24 completed runs in that experiment, evaluated on the test split at the checkpoints selected by validation field loss.
+
+\begin{table}[!ht]
+\centering
+\caption{Within-seed changes in $J$ at 100 steps, with $I=(J_D-J_C)-(J_B-J_A)$. A negative entry indicates lower error for the first model in a pair. The interaction measures how mean removal changes the effect of the penalty.}
+\label{tab:effects}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Grid & Seed & B$-$A & D$-$C & C$-$A & D$-$B & $I$\\
+\midrule
+\tablerows{\newart/contrasts.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The largest native-grid gain for D relative to C occurred for seed 20261117. For that seed C itself had higher $J$ than A. D had lower $J$ than B for each seed on both grids. The changes from A to C were mixed in sign.
+
+\begin{table}[!ht]
+\centering
+\caption{Additional step-100 metrics, averaged over the three training seeds. Flux MAE and signed bias are in units of $10^{-3}$ of nondimensional flux. $E$ and $S$ denote relative kinetic-energy and spectrum errors. The final column gives milliseconds per trajectory per forecast step on an NVIDIA A30.}
+\label{tab:secondary}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Grid & Model & VRMSE & MAE & Bias & $E$ & $S$ & ms\\
+\midrule
+\tablerows{\newart/diagnostics.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+I calculated variance-normalized RMSE (VRMSE) separately for each trajectory and channel by dividing spatial MSE by the target's spatial sample variance plus $10^{-7}$ and taking the square root before averaging. Flux errors retain the original trajectory pairs. The signed bias is prediction minus reference. For $K=\avg{u_x^2+u_y^2}_{x,y}/2$, $E$ averages $|\hat K-K|/K$ across trajectories. For $S$, I computed each regime's ensemble-mean horizontal energy spectrum, doubled interior positive modes and divided the sum of absolute bin errors by total reference energy. The coarse and native spectra have 129 and 257 bins. Batched timing includes output transfers. All 24 runs were finite on all 50 trajectories at each of the four reported horizons.
+
+The distribution score discards pairing and can favor persistence even when it misses much of the dynamics. For example, coarse A reduced relative energy error from 0.203 to 0.066 and spectrum error from 0.687 to 0.117. Its flux bias averaged nearly zero, yet its mean $J$ exceeded persistence. Positive and negative errors can offset each other in signed bias while the sorted distributions still differ.
+
+\clearpage
+\subsection{Variation across training seeds within each regime}
+Figure~\ref{fig:regimes} shows how often a change helped. Table~\ref{tab:seedspread} shows how large the variation was. For example, at $\Ra=10^{10}$ on the coarse grid, A's three scores ranged from 0.0664 to 0.0714. B's ranged from 0.1476 to 0.3460. Even the best of the three B fits had more than twice the error of the worst A fit.
+
+\begin{table}[!ht]
+\centering
+\caption{Step-100 $W_1/s_r$ on groups 8 and 9, by Rayleigh number and grid. Each entry gives the mean $\pm$ sample standard deviation over the same three seeds. The average of a column within one grid gives the corresponding mean $J$ in Table~\ref{tab:main}, up to rounding.}
+\label{tab:seedspread}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Grid & $\Ra$ & A & B & C & D\\
+\midrule
+\tablerows{\newart/by_regime.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $\Ra=10^8$ on the native grid the paired changes for D relative to C were $+0.033$, $-0.529$ and $+0.028$. The apparent improvement of 0.156 in Figure~\ref{fig:regimes} came from one seed. For that seed, C scored 0.646 and D scored 0.117. This is why I report the signs of the individual differences alongside their mean.
+
+\subsection{How often did mean flow reduce the error in a single forecast?}
+For each raw-feedback forecast in Table~\ref{tab:restoration}, I compared the squared errors $e^2$ and $(e+a)^2$ from Section~\ref{sec:weight}. The reference is the same measured $\qc$ in both cases. The two evaluations use identical saved fields, so the comparison isolates the contribution of $\hat m$ at the specified step. It cannot tell us where the plumes would have moved if I had intervened earlier in the rollout.
+
+\begin{table}[!ht]
+\centering
+\caption{Original coarse split. The two MSE columns average over 50 trajectories and three seeds. The last three columns count trajectories out of 50 for which restoring $\hat m$ strictly reduced error. Seed labels give the last two digits of 20261116, 20261117 and 20261118.}
+\label{tab:restoration}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Step & Loss & MSE without $\hat m$ & MSE with $\hat m$ & 16 & 17 & 18\\
+\midrule
+\tablerows{\newart/restoration.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For the first step, covariance training gave the smallest MSE after removing $\hat m$ (0.000577). With the mean flow left in, its MSE rose to 0.003292, more than five times that of the strongest full-flux penalty. By step 100, restoring $\hat m$ barely changed the covariance model's mean error. The same 50 initial conditions recur across seeds, so the counts describe repeated predictions on a fixed set of cases.
+
+\clearpage
+\section{Sensitivity to evaluation and model selection}
+\label{app:sensitivity}
+\subsection{When to remove the mean velocity}
+I reused the three coarse B checkpoints and changed their inference rule. Subtracting mean flow only at step 100 lowered mean $J$ from 0.2108 to 0.1227. Removing it at every step gave 0.1067. The endpoint operation thus accounted for about 85\% of the decrease in the mean. For seed 20261117 endpoint subtraction alone gave the lower error. The effect of changing earlier inputs varied across seeds.
+
+\begin{table}[!ht]
+\centering
+\caption{Inference with fixed B checkpoints, averaged over three training seeds. Div.\ RMS measures discrete divergence. Wall-normal RMS uses extrapolation to the plates. Scores use the original references.}
+\label{tab:projection}
+\input{\results/robustness_analysis/velocity_projection_table.tex}
+\end{table}
+
+I also projected the velocity onto the null space of discrete divergence and wall-normal constraints after every prediction. This further reduced $J$ by 0.0061 while increasing field NRMSE by 0.0172 relative to mean removal (Table~\ref{tab:projection}). The reference velocities themselves have a divergence RMS of 0.433 and a wall-normal RMS of 0.00431 under this operator. Applying it to the stored references changes their velocity by 1.63\% in pooled volume-weighted relative $L_2$ norm. Part of the discrepancy reflects how the discrete operator represents the sampled fields.
+
+\subsection{Other forecast origins and selection rules}
+With the original coarse checkpoints, I moved the last input frame from 99 to 49 or 74 and kept the horizon at 100. Mean $J$ rose from 0.113 to 0.328 for A versus B starting at frame 49 and from 0.122 to 0.319 starting at frame 74. All three seeds worsened at each origin. The windows overlap and use the same trajectories.
+
+I then used 100-step validation $J$ to choose between each original coarse run's field-selected checkpoint and its final checkpoint. Six of twelve selections changed. Under this exploratory rule D improved on C in three of three seeds, with median relative field change $-3.26\%$. For seed 20261118, D's test $J$ stayed at 0.0972. C's rose from 0.0784 to 0.1066, enough to reverse their ranking. Section~\ref{sec:planned} retains the original field-based selection rule.
+
+\subsection{Where the compensating flux appears in the spectrum}
+At each height I computed $\operatorname{Re}(\widetilde b_k^*\widetilde u_{y,k})$ using horizontal Fourier coefficients normalized by the number of samples. I combined both signs of each wavenumber and averaged over height. The zero mode is $m$, and the nonzero modes sum to $\qf$. The spectral sum recovered the spatial flux within $2.1\times10^{-17}$ across 30 audited models.
+
+\begin{table}[!ht]
+\centering
+\caption{Signed flux bias by horizontal wavenumber, averaged over three uncorrected coarse fits with $\lambda=0.1$ and scaled within each regime. The last column sums the three nonzero bands.}
+\label{tab:spectrum}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Step & $k_x=0$ & $1\le |k_x|\le 15$ & $|k_x|=16$ & $|k_x|\ge17$ & All nonzero\\
+\midrule
+1   & $+0.02126$ & $+0.01498$ & $-0.00003$ & $-0.03498$ & $-0.02003$\\
+100 & $+0.58976$ & $+0.06508$ & $-0.00098$ & $-0.03120$ & $+0.03290$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+The spectral branch retains only the negative sign at $|k_x|=16$, so I report it separately. The deficit at $|k_x|\ge17$ persisted. By step 100 excess transport at modes 1--15 outweighed that deficit. Identifying an effect of truncation would require varying the retained modes at fixed grid and training budget.
+
+\clearpage
+\section{Additional fits and comparisons on common grids}
+\label{app:extras}
+\subsection{Field accuracy in the follow-up experiments}
+Table~\ref{tab:follow} complements the 24 planned fits in Table~\ref{tab:main} with all 27 fits added after inspecting their results. On test groups 0 and 1, replacing full flux with covariance reduced both three-seed mean errors. On groups 2 and 3, the gain in flux accuracy came with a small increase in mean field error. The spread of these differences across pairs is visible for $J$ in Figure~\ref{fig:rotations}.
+
+\begin{table}[!ht]
+\centering
+\caption{The nine additional coarse-grid conditions at step 100. Each row gives the mean $\pm$ sample SD over three training seeds. The corrected full-flux row uses the velocity intervention of D. All other rows use raw velocity feedback. A and B denote the original objectives refitted on the indicated split.}
+\label{tab:follow}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+Groups & Objective & $\lambda$ & Field NRMSE & Flux $J$\\
+\midrule
+\tablerows{\newart/additional.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At step 100, persistence and the empirical training distribution gave $J=0.1176$ and $0.1159$ on groups 0 and 1. On groups 2 and 3 the corresponding values were 0.1120 and 0.1138. Both baselines beat all three objectives in mean $J$ on each of these splits. The full empirical distribution matters. On the original split, assigning every case the mean training flux at the correct time and regime gave $J=0.1754$ on the coarse grid and 0.1734 on the native grid, roughly twice the corresponding empirical scores.
+
+\subsection{Holding the reference fixed}
+Averaging a product over a block generally differs from multiplying the block averages. As a result, the grid-specific scores in Table~\ref{tab:main} change both the forecast and the target. I rescored each flux prediction against the native reference using the native training flux standard deviation. For field error I averaged each native prediction in $2\times2$ blocks, then compared both sets of predictions to the same coarse fields with the coarse training channel scales.
+
+\begin{table}[!ht]
+\centering
+\caption{Original runs with common targets at step 100. The first two metrics give mean $\pm$ sample SD across seeds. The final columns give mean paired flux MAE on each model's own grid, divided by $s_r$ within regime and averaged over amplitudes, regimes and seeds for each test pattern.}
+\label{tab:common}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Fit grid & Arm & Coarse NRMSE & Native $J$ & Group 8 & Group 9\\
+\midrule
+\tablerows{\newart/shared.tex}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+D had nearly identical mean $J$ on the common target, 0.0988 and 0.0983. The paired errors tell a more varied story. In the coarse runs D had lower flux MAE than C on group 8 and higher MAE on group 9. In the native runs those directions reversed. Reporting a single average over these two patterns would hide that dependence on initial conditions.
+
+\clearpage
+\section{Public benchmark replay and reproducibility}
+\label{app:replay}
+\subsection{A separate one-step check}
+The Well lists a one-step FNO test VRMSE of 0.8395 for \texttt{rayleigh\_benard} \cite{well,board}. I evaluated the released checkpoint using the historical wrapper and official test files \cite{weights}. This benchmark has its own grid, split, field normalization and time horizon. I used it to check the public reference score independently of the uniform-grid experiments.
+
+The 35 files contain 175 trajectories. Four input frames and a one-frame target give 196 possible windows per trajectory. The historical loader kept 535 complete batches of 64 and dropped the final 60 windows. I scored the same 34,240 windows in both replays. The release wrapper calls the Fourier blocks but discards their returned tensors. I retained that behavior when evaluating the public weights.
+
+\begin{table}[!ht]
+\centering
+\caption{Dimensionless one-step VRMSE on the official test set. The second replay standardizes inputs and targets with the released statistics. Persistence repeats the last input.}
+\label{tab:official}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Channel & Raw inputs & Standardized & Persistence\\
+\midrule
+Buoyancy & 0.2849 & 0.1917 & 0.2190\\
+Pressure & 0.1200 & 0.0729 & 0.0944\\
+Horizontal velocity & 0.8427 & 1.6663 & 0.2337\\
+Vertical velocity & 0.9492 & 1.4085 & 0.2478\\
+\midrule
+Mean & 0.549173 & 0.834874 & 0.198714\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The raw-input replay fell 0.290327 below the published value. The prespecified standardization check came closer, largely because both velocity errors rose. Even this replay missed the reported value by 0.0046. The public record lacks a checkpoint digest linking these weights to the original table, leaving the source of the discrepancy unresolved.
+
+\subsection{Run accounting and verification}
+The 24 planned fits used 29.71 A30 GPU-hours, or 31.05 including the pilots and setup. With the follow-up experiments the total reached 62.51 allocated GPU-hours across 28 jobs, 2.51 hours above my original 60-hour budget. The 27 additional fits comprised six strong-penalty fits, twelve refits of A and B on rotated splits and nine covariance fits. The inference and checkpoint comparisons reused trained models.
+
+Across all 51 fits, 51 beat persistence on step-100 field error, 11 beat it on $J$ and nine beat the matched training distribution. These counts describe the collection of runs. They pool models with shared training samples and test cases.
+
+\paragraph{Rebuilding the measurements.}
+From the extracted code directory, install the analysis dependencies listed in the README and run \texttt{python reproduce.py}. It rebuilds the six figures from the archived data and checks 48 reference tables at absolute tolerance $10^{-12}$ and relative tolerance $10^{-10}$. A second float64 calculation checks predictions against trajectory IDs, training scales and summary scores for all 51 fits at all four horizons with both tolerances set to $10^{-12}$. The audit record is in \texttt{generated/submission\_20261213/audit.json}.
+
+The README lists the public data sources and all nine training commands. After data preparation, \texttt{python train.py coarse} runs the twelve primary fits. New training outputs go to \texttt{reruns/}. The historical benchmark revisions, model hash, loader settings and test-file identities are in \texttt{official\_well\_baseline/provenance.md}.
