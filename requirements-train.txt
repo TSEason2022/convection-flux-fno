@@ -1,0 +1,6 @@
+-r requirements.txt
+torch>=2.3,<3
+h5py>=3.10,<4
+fsspec>=2024.2
+aiohttp>=3.9,<4
+PyYAML>=6,<7
