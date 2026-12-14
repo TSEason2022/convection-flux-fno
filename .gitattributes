@@ -1,0 +1,10 @@
+# The reproducibility checks use SHA-256 over exact file bytes.
+* -text
+*.py text eol=lf
+*.md text eol=lf
+*.tex text eol=lf
+*.png binary
+*.pdf binary
+*.npz binary
+*.npy binary
+*.gz binary

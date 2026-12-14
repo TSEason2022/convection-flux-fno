@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code or the archived results, please cite the project and the original data from The Well."
+title: "Buoyancy-flux supervision can reward spurious mean flow in convection forecasts"
+type: software
+authors:
+  - family-names: Tan
+    given-names: Shuo
+repository-code: "https://github.com/TSEason2022/convection-flux-fno"
+license: MIT
+keywords:
+  - Rayleigh-Bénard convection
+  - Fourier neural operators
+  - buoyancy flux
+  - scientific machine learning
