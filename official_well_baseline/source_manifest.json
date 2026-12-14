@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "dataset": {
+      "repo_id": "polymathic-ai/rayleigh_benard",
+      "repo_type": "dataset",
+      "revision": "e531e245c0ba4dccdb3cfe05c85f240c18bc71d9"
+    },
+    "model": {
+      "repo_id": "polymathic-ai/FNO-rayleigh_benard",
+      "repo_type": "model",
+      "revision": "9975702db32232c3dce6dd9cfc45dfc049523c39"
+    }
+  },
+  "files": [
+    {
+      "source": "model",
+      "repo_path": "config.json",
+      "path": "model/config.json",
+      "size": 214,
+      "git_blob_oid": "d033ab71d4c36026ec154a63ce9d19da9eae1eb2",
+      "sha256": "c9f7b43e2fbd744a675bd14caed768ef63462bed27a4f0310e6031635ee5648d"
+    },
+    {
+      "source": "model",
+      "repo_path": "model.safetensors",
+      "path": "model/model.safetensors",
+      "size": 76048656,
+      "git_blob_oid": "9880a0a50faaa7add723ad9e00130e4273f2f1a5",
+      "lfs_sha256": "5b50d7093e813b682535b59bc5c4c7a79fd4fe6533720e4dd17f437dc5598075",
+      "sha256": "5b50d7093e813b682535b59bc5c4c7a79fd4fe6533720e4dd17f437dc5598075"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "4dedada3396f2e6862e2e49068e58c069a9920e8",
+      "lfs_sha256": "a09c1cd47a92ca1c1e3461d2a10d9ce9549e4330a85390d0d6a22a478e138006",
+      "sha256": "a09c1cd47a92ca1c1e3461d2a10d9ce9549e4330a85390d0d6a22a478e138006"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_10.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_10.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "30c75dbd5f085d307bd68c3709bcbe87804fbe76",
+      "lfs_sha256": "704ccece12880424d92d0fda32b75cc73dea9101b27698b6405ed65c4a19a179",
+      "sha256": "704ccece12880424d92d0fda32b75cc73dea9101b27698b6405ed65c4a19a179"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_1e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_1e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "9b8cf7a7cbf45342ff27fb1861b5ff08d9a7f6f9",
+      "lfs_sha256": "23da1e644441474ff23a14b9f38ba8549d15ff5b9a52262163ae772ad19f16e4",
+      "sha256": "23da1e644441474ff23a14b9f38ba8549d15ff5b9a52262163ae772ad19f16e4"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_2.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_2.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "970664cbe4354229a81b12a7d725249e91491a3e",
+      "lfs_sha256": "3d08f9a0f42d719f9dd714b5cfb4e6321af88dc86d92f6d3f25f48d4a45b7879",
+      "sha256": "3d08f9a0f42d719f9dd714b5cfb4e6321af88dc86d92f6d3f25f48d4a45b7879"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_2e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_2e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "c47a0e204eb2e06539ca6019e4261d28a2e9d650",
+      "lfs_sha256": "9f442a230c3f56edef87394856c019f8df78b7347c23c4f9d00cd2d6132e8247",
+      "sha256": "9f442a230c3f56edef87394856c019f8df78b7347c23c4f9d00cd2d6132e8247"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_5.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_5.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "ce04eed76e3d73ef94f21a83812d0722fdb8b0c6",
+      "lfs_sha256": "ba9393a1760e431d78574c44b9cc45f99a39ca0a4ec3f824541e47396a9cec8b",
+      "sha256": "ba9393a1760e431d78574c44b9cc45f99a39ca0a4ec3f824541e47396a9cec8b"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_5e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e10_Prandtl_5e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "c19d7171f625cba348069e48d47b2f517b60c287",
+      "lfs_sha256": "4bfda4d0eccff869e45dd8639f543e0c23edbec2022ffc8d2bec7eee821486d8",
+      "sha256": "4bfda4d0eccff869e45dd8639f543e0c23edbec2022ffc8d2bec7eee821486d8"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "217b93cf930b6101c7f520d3b5dcdffec0849d32",
+      "lfs_sha256": "da1c78cad663c59a5b43d1554848aeb8bf236935acde8c08e6246e818911ff6e",
+      "sha256": "da1c78cad663c59a5b43d1554848aeb8bf236935acde8c08e6246e818911ff6e"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_10.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_10.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "99cece219c3101f2bc64e46e03b1941ac0f8268a",
+      "lfs_sha256": "e6ff143ac794952158b7496ab48b94a3bf88ce6271a7c2ce6e5aab003082e6e6",
+      "sha256": "e6ff143ac794952158b7496ab48b94a3bf88ce6271a7c2ce6e5aab003082e6e6"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_1e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_1e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "e02abc56cf4a11d41f945d926bf451ebfdad5b9f",
+      "lfs_sha256": "a7a8f4a846969e3cc90f90340f6ccacd206a9ccd948c9622d636dba071d0be1e",
+      "sha256": "a7a8f4a846969e3cc90f90340f6ccacd206a9ccd948c9622d636dba071d0be1e"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_2.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_2.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "a691b1e64a32d7794c2b9b89b570be1fa253e0f3",
+      "lfs_sha256": "fca0ad39f9ea145c74288034dd5636354bd6f831aca7220c5b9484ec9103b17e",
+      "sha256": "fca0ad39f9ea145c74288034dd5636354bd6f831aca7220c5b9484ec9103b17e"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_2e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_2e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "08d10a14d2f27a132dad3488d7ef7f4e431f4e2d",
+      "lfs_sha256": "96ad74c3c5c5681e12b3fef2b89b8b3d7255d1030edb702815c22d9bb1c507de",
+      "sha256": "96ad74c3c5c5681e12b3fef2b89b8b3d7255d1030edb702815c22d9bb1c507de"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_5.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_5.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "3f81e0cf879805d93870c8d67e5587aa44edde4d",
+      "lfs_sha256": "c1a2b03f92cf7bddba958e7f1f7749096909516fee5de00bb33e5763c3673be0",
+      "sha256": "c1a2b03f92cf7bddba958e7f1f7749096909516fee5de00bb33e5763c3673be0"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_5e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e6_Prandtl_5e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "33fbdf03b9754050533bf09cc21ebc2cfaa1b1ad",
+      "lfs_sha256": "a75b5aaafa33411b9c5cd7e7127e9974847daab0bfa0e47a44a094ccefd89ad6",
+      "sha256": "a75b5aaafa33411b9c5cd7e7127e9974847daab0bfa0e47a44a094ccefd89ad6"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "f9bb9f391d2f9c63a0267d5f87099e2cc74eea93",
+      "lfs_sha256": "734425525ebb936f0e7c4ce7111937e610aa734e2483e3dc3b102694f6834143",
+      "sha256": "734425525ebb936f0e7c4ce7111937e610aa734e2483e3dc3b102694f6834143"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_10.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_10.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "64b4815da802393f559d35e965738be8dcbb7e54",
+      "lfs_sha256": "392275ff5e7c83a6fe33f4719358918e147edb6f6e30a78305d2b708e922608d",
+      "sha256": "392275ff5e7c83a6fe33f4719358918e147edb6f6e30a78305d2b708e922608d"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_1e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_1e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "0266538e36aad4a7b3c76cdabdc9aca2cd876201",
+      "lfs_sha256": "60e8de41158d45dd7bb431ca6d1b7846cdee615b5e93ca6fa7ebce5092df3d48",
+      "sha256": "60e8de41158d45dd7bb431ca6d1b7846cdee615b5e93ca6fa7ebce5092df3d48"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_2.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_2.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "cc847703c14719e1b6e2e8b1363f685a28674cbe",
+      "lfs_sha256": "7de596bc34f8ca763ec8b2a85c5bff17eae7f0f238ddc05e0a14c3ac65bb699b",
+      "sha256": "7de596bc34f8ca763ec8b2a85c5bff17eae7f0f238ddc05e0a14c3ac65bb699b"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_2e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_2e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "bac2192a9460a3266a5eb2e1bf4456d631d5d8f7",
+      "lfs_sha256": "f20f558a7ddc37ff8248a72026fd775aba0e69e2dc70b7f3de9fc67b405e7ea4",
+      "sha256": "f20f558a7ddc37ff8248a72026fd775aba0e69e2dc70b7f3de9fc67b405e7ea4"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_5.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_5.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "0e82792eac34ca2b9b9c7f4c5a3e8c0df65e1ac1",
+      "lfs_sha256": "511b217a4b034e16930d7baf79a5e74a832f9068b13e12252a6c60afe0ce6dc2",
+      "sha256": "511b217a4b034e16930d7baf79a5e74a832f9068b13e12252a6c60afe0ce6dc2"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_5e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e7_Prandtl_5e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "84598180bd5c281fe00d5824c738c6a42f91118d",
+      "lfs_sha256": "e9756465564153a712abe088d91ba4f478cffc8763a49f5a0531a46b436ddb0d",
+      "sha256": "e9756465564153a712abe088d91ba4f478cffc8763a49f5a0531a46b436ddb0d"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "4b5cff9a2f91ee2a94d5a145e08d346009d9b87b",
+      "lfs_sha256": "908214776178ce578d2e2ab6d9f7346c9852753b8f7b8241225bf479662d7e35",
+      "sha256": "908214776178ce578d2e2ab6d9f7346c9852753b8f7b8241225bf479662d7e35"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_10.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_10.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "d5644aff6df163be2c4f4abddb19ec5e7083563d",
+      "lfs_sha256": "55727d81b1f9c842228ef65c0537db060f2177d6188e50858ba04a3ea7796c96",
+      "sha256": "55727d81b1f9c842228ef65c0537db060f2177d6188e50858ba04a3ea7796c96"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_1e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_1e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "e426e20c30f09880447ef23a0ef8f069f4bb5079",
+      "lfs_sha256": "ac4473b0de035bc3f53f2857728db8e322da860e2fd41ab4d81b6d55e1bf1760",
+      "sha256": "ac4473b0de035bc3f53f2857728db8e322da860e2fd41ab4d81b6d55e1bf1760"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_2.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_2.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "c987b8de8d3492647d982416be040e325e643fce",
+      "lfs_sha256": "df4197b82c0971dcd651878986448e77c346110c00ba1600deb821c104935e45",
+      "sha256": "df4197b82c0971dcd651878986448e77c346110c00ba1600deb821c104935e45"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_2e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_2e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "c64d4ee3abf137e8c21318fc12324fdb5de8c3d5",
+      "lfs_sha256": "6f4111cf49944d9ce6461d6d502ca93b6e84466864e89ff15dbe0d62768874e6",
+      "sha256": "6f4111cf49944d9ce6461d6d502ca93b6e84466864e89ff15dbe0d62768874e6"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_5.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_5.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "2a2f7d2630ba2b12620998bfacad1859e89ec987",
+      "lfs_sha256": "e18a0d3bed13603e5be771f13e50bd1e074df63ea5732bf5a15d5829a85bdb93",
+      "sha256": "e18a0d3bed13603e5be771f13e50bd1e074df63ea5732bf5a15d5829a85bdb93"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_5e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e8_Prandtl_5e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "617f2d71e18351f77104ee55668b98be7c6d911b",
+      "lfs_sha256": "27562d4138b46b448518875e5bbf9c82de34cb39e8375284462ec1f7c115918f",
+      "sha256": "27562d4138b46b448518875e5bbf9c82de34cb39e8375284462ec1f7c115918f"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "1ffe1bed43f3d9a8cd134df698f0681153a52051",
+      "lfs_sha256": "8f11059c28e890e455184f5d2a746f8b605b65f95507b9a1778c55acf707867b",
+      "sha256": "8f11059c28e890e455184f5d2a746f8b605b65f95507b9a1778c55acf707867b"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_10.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_10.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "9b66b80fee3e398d5af78ecbb1842e11a963c70a",
+      "lfs_sha256": "f6900f48fefec401ef145a8f9940293914c4bedf14a1445d9e98c8887e81fbe7",
+      "sha256": "f6900f48fefec401ef145a8f9940293914c4bedf14a1445d9e98c8887e81fbe7"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_1e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_1e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "000b053dc3a8c21e769d2c2d065a6a6b702f7a32",
+      "lfs_sha256": "20f0f528b3db1314ab6703ef6eb5588fc69a190646329bbc309d9424506f70b1",
+      "sha256": "20f0f528b3db1314ab6703ef6eb5588fc69a190646329bbc309d9424506f70b1"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_2.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_2.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "838c24bd1d7b6fbbe438f97c28d86ce736dd244b",
+      "lfs_sha256": "ca2545bb6bdc33653c13bce9f8eebab8721ab514eebff33340a1ad9386362b57",
+      "sha256": "ca2545bb6bdc33653c13bce9f8eebab8721ab514eebff33340a1ad9386362b57"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_2e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_2e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "579753cd64e46cf3516688c7bacdafaf9fbdd5b6",
+      "lfs_sha256": "9a01bb904f168c3f6160fafa28f56697f4f3114eb77e3a504cc141efca71e73b",
+      "sha256": "9a01bb904f168c3f6160fafa28f56697f4f3114eb77e3a504cc141efca71e73b"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_5.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_5.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "a0e95c235f919eeb3e81e13fd9e43f0d977cf62b",
+      "lfs_sha256": "a457ec20abdc249ecd8ae4fa7f36d5c61709159507e38a3fec6e3c2baf373687",
+      "sha256": "a457ec20abdc249ecd8ae4fa7f36d5c61709159507e38a3fec6e3c2baf373687"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_5e-1.hdf5",
+      "path": "rayleigh_benard/data/test/rayleigh_benard_Rayleigh_1e9_Prandtl_5e-1.hdf5",
+      "size": 1082130432,
+      "git_blob_oid": "55ba206450a65ce7d9550df546fe43287fd95256",
+      "lfs_sha256": "b031d243e2fe207332e0c7f4705ad0ca3e970b89f65a4bc7e29734da002da630",
+      "sha256": "b031d243e2fe207332e0c7f4705ad0ca3e970b89f65a4bc7e29734da002da630"
+    },
+    {
+      "source": "dataset",
+      "repo_path": "stats.yaml",
+      "path": "rayleigh_benard/stats.yaml",
+      "size": 263,
+      "git_blob_oid": "df3f25e83af1c6058b3b1571e0852edace47f438",
+      "sha256": "225e6ed8826b6cbb0d63ddd391e0928018f453b4fccfb574eeebf4d68ec18424"
+    }
+  ]
+}
