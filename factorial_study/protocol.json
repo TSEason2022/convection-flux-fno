@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "study_id": "well_rbc_pr1_factorial_meanflow_60gpuh",
+  "status": "prospective_amendment_pending_release_checks",
+  "evidence": "suggested prospective four-arm mechanism study motivated by exploratory pilot and completed validation diagnostics; no factorial results yet",
+  "data": {
+    "manifest": "data_full/manifest.json",
+    "rayleigh_numbers": [
+      1000000.0,
+      10000000.0,
+      100000000.0,
+      1000000000.0,
+      10000000000.0
+    ],
+    "prandtl": 1.0,
+    "amplitudes": [
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "trajectory_count": 250,
+    "frames_per_trajectory": 200,
+    "channel_order": [
+      "b",
+      "ux",
+      "uy",
+      "p"
+    ],
+    "native_resolution": [
+      512,
+      128
+    ],
+    "resolution": [
+      256,
+      64
+    ],
+    "coarsening": "2x2 nonoverlapping block average",
+    "train_group_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "validation_group_ids": [
+      6,
+      7
+    ],
+    "test_group_ids": [
+      8,
+      9
+    ],
+    "split_trajectory_counts": [
+      150,
+      50,
+      50
+    ],
+    "group_matching_min_correlation": 0.999,
+    "distinct_groups_max_absolute_correlation": 0.1,
+    "abort_if_cross_regime_group_audit_fails": true,
+    "pilot_test_exposure": "Pilot Ra1e6 amplitude1 test groups8/9 informed exploratory physical diagnosis. Completed old-study validation trials informed the fixed intervention strength. Same held-out groups retained; no confirmatory untouched-test claim."
+  },
+  "variants": [
+    "field",
+    "flux",
+    "projected_field",
+    "projected_flux"
+  ],
+  "training_seeds": [
+    20261116,
+    20261117,
+    20261118
+  ],
+  "model": {
+    "width": 32,
+    "modes_x": 16,
+    "modes_y": 8,
+    "blocks": 4,
+    "y_padding": 16,
+    "input_history_frames": 4,
+    "input_fields": 4,
+    "coordinates": [
+      "stored_coarse_y"
+    ],
+    "rayleigh_conditioning": "(log10(Ra)-8)/2, appended as a constant spatial channel at every autoregressive step",
+    "horizontal_coordinate_embedding": false,
+    "residual_prediction": true,
+    "hard_wall_projection": false,
+    "pressure_gauge_projection": false,
+    "divergence_projection": false,
+    "project_mean_uy": false,
+    "projection_contract": {
+      "affected_channel": "uy, channel index2",
+      "operation": "uy_physical <- uy_physical - mean_x(uy_physical) independently at each batch element and y",
+      "axis": "horizontal x axis, tensor dimension -2 in B,C,X,Y",
+      "placement": "after complete residual physical output at every model forward, before field/flux loss and autoregressive feedback; convert corrected output back to training-normalized coordinates",
+      "differentiable": true,
+      "initial_observed_context_unchanged": true,
+      "targets_unchanged": true,
+      "other_output_channels_unchanged": true,
+      "trainable_projection_parameters": 0,
+      "limitations": "enforces zero horizontal-mean vertical velocity only; not full divergence-free projection, no-slip enforcement, pressure gauge fixing, or PDE residual constraint"
+    }
+  },
+  "optimization": {
+    "optimizer": "Adam",
+    "batch_size": 8,
+    "learning_rate": 0.001,
+    "lambda_flux": 0.01,
+    "lambda_policy": "Fixed positive intervention lambda=0.01 in both flux arms; zero in field arms. Chosen prospectively to probe whether the small observable penalty interacts with mean-flow correction after an unfavorable completed old validation trial; not claimed optimal or validated beneficial.",
+    "unroll_steps": 4,
+    "steps_per_run": null,
+    "steps_policy": "All four arms within each grid and seed share a frozen count calibrated using the slowest of all four variants; same initialization, stateless sample order, Adam schedule, clipping and batch. Grids are compute-matched, not update-matched.",
+    "first_target": 24,
+    "gradient_clip_norm": 1.0,
+    "normalization_frames": [
+      20,
+      199
+    ],
+    "field_scale": "training-only per-channel standard deviation",
+    "flux_scale": "Training-only per-Rayleigh standard deviation of stored-grid q_c, separately by representation over training trajectories and frames20..199; no new weight tuning.",
+    "flux_scale_floor": 1e-08,
+    "precision": "float32 and complex64; no AMP",
+    "paired_initialization": true,
+    "paired_batch_order": true,
+    "detach_autoregressive_training_predictions": false,
+    "learning_rate_schedule": "cosine",
+    "minimum_learning_rate": 1e-05,
+    "warm_start": false,
+    "old_checkpoints_reused": false
+  },
+  "validation": {
+    "targets": [
+      40,
+      80,
+      120,
+      160
+    ],
+    "target_semantics": "first predicted frame index; four preceding frames provide context",
+    "unroll_steps": 4,
+    "batch_size": 8,
+    "interval_steps": 100,
+    "checkpoint_selection": "minimum four-step validation normalized field MSE using all50 validation trajectories and all4 fixed targets, including initialization",
+    "log_flux_loss": true,
+    "test_forbidden_before_all_checkpoints_selected": false,
+    "test_forbidden_before_all_phase_checkpoints_selected": true,
+    "all_phase_configs_frozen_before_first_test": true
+  },
+  "evaluation": {
+    "origins": [
+      99
+    ],
+    "origin_semantics": "last observed frame index; input indices96..99",
+    "horizons": [
+      1,
+      10,
+      50,
+      100
+    ],
+    "primary_horizon": 100,
+    "primary_metric": "macro mean across5 Rayleigh regimes of W1(q_pred,q_ref)/training_q_std_Ra",
+    "report_raw_w1_by_rayleigh": true,
+    "w1_ensemble_per_rayleigh": "10 trajectories:2 noise groups x5 amplitudes, equal mass per trajectory at one fixed forecast horizon",
+    "field_guardrail_max_relative_degradation": 0.05,
+    "supportive_primary_result": "Report signed interaction and each simple effect separately for every seed. Negative median interaction with at least2/3 negative seed interactions is descriptive complementarity only. Projected flux benefit D versus C separately requires lower W1 in at least2/3 seeds, positive median improvement and median relative field-NRMSE degradation<=5%; neither rule is a statistical test.",
+    "secondary_metrics": [
+      "training-normalized field RMSE",
+      "Well VRMSE",
+      "paired flux MAE",
+      "flux bias",
+      "kinetic-energy relative error",
+      "horizontal energy spectra",
+      "inference latency",
+      "nonfinite rollout incidence",
+      "horizontal-mean vertical-velocity RMS",
+      "mean-flow and fluctuating convective-flux components",
+      "same-grid kinematic residual with reference discretization floor",
+      "training-only empirical flux distribution and trajectory-matched flux-mean diagnostic baselines"
+    ],
+    "persistence_baseline": true,
+    "training_seed_variability_separate_from_noise_group_variability": true,
+    "resampling_unit": "complete noise-realization group across all amplitudes and Rayleigh regimes",
+    "stationary_or_invariant_measure_claim": false,
+    "clip_or_discard_failed_rollouts": false,
+    "field_guardrail_metric": "macro mean across Ra of training-normalized field RMSE at horizon100",
+    "primary_phase": "fno_coarse",
+    "architecture_resolution_analyses": "Secondary native/coarse FNO robustness at equal compute ceilings, fixed modes/width and fixed lambda; no U-Net or one-step variant in this study.",
+    "cross_resolution_metrics": [
+      "compare all flux forecasts against native-grid reference q_c at the same times",
+      "downsample native predictions by the same2x2 block average and compare against coarse reference fields",
+      "also report own-grid losses and native-versus-coarse reference discrepancy"
+    ],
+    "fixed_model_selection_before_test": true,
+    "cross_resolution_field_scale": "Use coarse-training per-channel standard deviations for both native predictions downsampled2x2 and coarse predictions, compared to identical coarse reference fields.",
+    "cross_resolution_flux_scale": "Both coarse and native predictions are compared with native-reference q_c using the SAME native-training per-Rayleigh flux standard deviation; raw errors also reported.",
+    "factorial": {
+      "arm_order": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "arm_names": {
+        "A": "field",
+        "B": "flux",
+        "C": "projected_field",
+        "D": "projected_flux"
+      },
+      "cost": "macro-Ra W1(q_pred,q_ref)/training_q_std_Ra at horizon100; lower better",
+      "loss_effect_without_projection": "C_B-C_A",
+      "loss_effect_with_projection": "C_D-C_C",
+      "projection_effect_without_flux": "C_C-C_A",
+      "projection_effect_with_flux": "C_D-C_B",
+      "interaction": "(C_D-C_C)-(C_B-C_A)",
+      "interaction_sign": "negative means projection makes the loss intervention more favorable on the cost scale; not by itself proof either intervention improves the control",
+      "positive_improvement_convention": "when reporting improvement, reverse the corresponding cost-difference sign and label explicitly",
+      "interaction_summary": [
+        "all3 paired seed values",
+        "median across seeds",
+        "negative-seed count"
+      ],
+      "field_guardrails": "Report field relative changes for all four simple contrasts. The <=5% median degradation criterion applies separately to B/A and D/C flux comparisons; no conflation with interaction sign.",
+      "nonfinite_policy": "Retain all planned seeds and arms. Flag any nonfinite arm and its affected contrasts, never omit it from success denominator or average only favorable complete seeds.",
+      "report_full_matrix": true,
+      "paired_seed_initialization_and_data_order": true
+    },
+    "test_gate": "All plans, budgets, data identities, lambda, model choices and analysis rules across BOTH phases frozen before first test. Each phase test gate opens only after all12 phase checkpoints are complete, selected and locked. Primary coarse tests run before native training; native choices cannot be changed in response to primary tests.",
+    "analysis_additions": "Physical diagnostics do not alter saved raw predictions or primary q metric; fixed training-only baselines are supplementary, not replacements for persistence or field guardrail.",
+    "checkpoint_selection_scope": "Phasewise: every checkpoint in a phase is selected and locked before that phase test; both phases scientific configurations and budgets are frozen before the first test."
+  },
+  "budget": {
+    "total_gpu_hours": 60,
+    "total_gpu_seconds": 216000,
+    "prior_consumed_gpu_seconds": null,
+    "prior_usage_policy": "Scheduler-accounted sum of jobs10000001,10000002,10000003,10000004,10000006,10000007 plus every new staging/smoke/production/resume GPU allocation; no reset when replacing the study. Both earlier GPU pilots are included conservatively.",
+    "training_seconds_per_run": 9000,
+    "principal_run_count": 24,
+    "calibration_and_tuning_max_seconds": 3600,
+    "calibration_max_seconds": 3600,
+    "reserve_final_evaluation_seconds": 7200,
+    "reserve_shutdown_and_overhead_seconds": 3600,
+    "resolved_training_seconds_per_run": null,
+    "per_run_ceiling_rule": "AFTER full production staging and its identity checks: min(9000,floor((216000-actual_cumulative_gpu_seconds_used-3600_calibration_reserve-7200_evaluation_reserve-3600_overhead_reserve)/24)); effective target min(7200,0.8*resolved_ceiling). Used includes every old/new smoke and current staging second; preserve reserved evaluation, no negative/exhausted budget.",
+    "accounting": "Cumulative allocated GPU walltime across all prior and new jobs, including idle/loading/validation/checkpoint time; CPU-only acquisition excluded.",
+    "run_time_includes_validation": true,
+    "calibration_step_budget_safety_factor": 0.8,
+    "hard_shutdown_at_total_elapsed_seconds": 216000,
+    "priority_order": [
+      "freeze BOTH phase plans and all scientific choices before first test",
+      "coarse four-arm complete seed blocks, all12runs",
+      "primary coarse evaluation with locked12checkpoints",
+      "native four-arm complete seed blocks, all12runs",
+      "secondary native evaluation",
+      "secondary diagnostic artifacts"
+    ],
+    "no_artificial_runtime": true,
+    "incomplete_run_policy": "Stop safely at cumulative or run bound; preserve partial checkpoints and full arm/seed accounting. Primary outputs remain valid if a later secondary phase fails. Do not substitute seeds, omit failed arms, or present24planned as24completed.",
+    "additional_prelaunch_gpu_smoke_accounting": "Every old/new allocated GPU second counts. Require stopped old main allocation and authoritative sacct reconciliation before new production. No concurrent old/new duplicate training allocations.",
+    "training_seconds_per_run_ceiling_including_validation": 9000,
+    "prior_job_ids": [
+      "10000001",
+      "10000002",
+      "10000003",
+      "10000004",
+      "10000006",
+      "10000007"
+    ],
+    "calibration_and_staging_max_seconds": 10800,
+    "budget_freeze_after_full_staging": true
+  },
+  "resume": {
+    "atomic_checkpoints": true,
+    "persist_optimizer_rng_data_order_and_step": true,
+    "persist_global_gpu_budget_ledger": true,
+    "reset_time_budget_on_restart": false,
+    "scheduler_accounting_authoritative": true,
+    "record_source_config_and_data_hashes": true
+  },
+  "tuning": {
+    "enabled": false,
+    "seed": 20261114,
+    "lambdas": [],
+    "positive_candidates": [],
+    "max_stage_seconds": 3600,
+    "timing_calibration_max_seconds": 3600,
+    "target_training_seconds": 0,
+    "max_seconds_per_trial": 0,
+    "phase_id": "fno_coarse",
+    "selection_rule": "No tuning. Fixed lambda0.01 for both flux arms; old completed validation results only motivate this mechanistic challenge.",
+    "test_data_used_for_lambda_selection": false,
+    "compatibility_metadata_note": "No tuning executes. Timing fields retained as compatibility metadata agree with active budget.calibration_max_seconds=3600; trainer enforces the active budget field."
+  },
+  "principal": {
+    "variants": [
+      "field",
+      "flux",
+      "projected_field",
+      "projected_flux"
+    ],
+    "training_seeds": [
+      20261116,
+      20261117,
+      20261118
+    ],
+    "max_seconds_per_run": 9000,
+    "target_training_validation_seconds": 7200,
+    "run_count": 24,
+    "lambda_flux_source": "protocol.variant_specs; fixed, not tuning/selection.json",
+    "matched_variants": [
+      "field",
+      "flux",
+      "projected_field",
+      "projected_flux"
+    ],
+    "matched_variants_same_update_count": true,
+    "ceiling_resolved_from_remaining_global_budget": true,
+    "run_order_policy": "For each grid, complete A/B/C/D within each fixed seed; finish and lock all12coarse runs, evaluate primary, then finish and lock all12native runs. All native settings frozen before primary test inspection."
+  },
+  "protocol_relationship": "New prospective factorial amendment replacing the stopped and preserved21-run long-study controller; preserves all old sources/checkpoints/results, retains cumulative60GPUhour cap and charges every old/new GPU allocation. No reuse or warmstart from completed old tuning weights.",
+  "phases": [
+    {
+      "id": "fno_coarse",
+      "architecture": "fno",
+      "manifest": "data_full/manifest.json",
+      "resolution": [
+        256,
+        64
+      ],
+      "variants": [
+        "field",
+        "flux",
+        "projected_field",
+        "projected_flux"
+      ],
+      "priority": 1,
+      "role": "primary loss-by-meanflow-correction factorial mechanism test",
+      "model": {
+        "width": 32,
+        "modes_x": 16,
+        "modes_y": 8,
+        "blocks": 4,
+        "y_padding": 16,
+        "project_mean_uy": false
+      },
+      "run_count": 12
+    },
+    {
+      "id": "fno_native",
+      "architecture": "fno",
+      "manifest": "data_native/manifest.json",
+      "resolution": [
+        512,
+        128
+      ],
+      "variants": [
+        "field",
+        "flux",
+        "projected_field",
+        "projected_flux"
+      ],
+      "priority": 2,
+      "role": "secondary replication of same factorial at native resolution under compute-matched budgets",
+      "model": {
+        "width": 32,
+        "modes_x": 16,
+        "modes_y": 8,
+        "blocks": 4,
+        "y_padding": 32,
+        "project_mean_uy": false
+      },
+      "requires_native_storage_confirmation": true,
+      "same_250_trajectories_as_coarse": true,
+      "run_count": 12,
+      "prelaunch_feasibility_required": true
+    }
+  ],
+  "deployment_gates": {
+    "prior_gpu_usage_measured": true,
+    "native_storage_confirmed": true,
+    "native_throughput_measured": true,
+    "group_audit_passed": true,
+    "source_and_protocol_hashes_recorded": true,
+    "no_scientific_training_until_storage_and_budget_resolved": true,
+    "gpu_staging_and_smoke_allowed_within_total_budget": true,
+    "all_prior_gpu_allocations_reconciled": true,
+    "old_production_stopped_and_preserved": true,
+    "full24run_budget_feasible": true,
+    "four_arm_gpu_smoke_passed": true,
+    "physical_projection_and_gradient_checks_passed": true,
+    "all_scientific_choices_frozen_before_first_test": true,
+    "partial_train_subset_smoke_is_not_full_data_gate": true,
+    "semantics": "Requirement flags, NOT a snapshot of achieved status: true means the condition must be verified at its release/runtime gate. Do not infer pass/fail or current job status from this immutable protocol.",
+    "runtime_state_source": "Authoritative scheduler accounting, persistent submission_history.json/gpu_budget_ledger.json, frozen audit artifacts, smoke_result summaries, execution_config.json and phase gate/status outputs. Record actual gate results externally so changing runtime state does not mutate scientific protocol identity."
+  },
+  "storage": {
+    "native_storage_root": "Slurm-managed TMPDIR/data_native on the allocated A30 node; ephemeral raw arrays",
+    "all_five_rayleigh_regimes_required": true,
+    "native_archive_expected_field_bytes": 52428800000,
+    "coarse_archive_expected_field_bytes": 13107200000,
+    "manifest_path_resolution": "Resolved physical paths are recorded per allocation; immutable scientific configuration binds manifest bytes and dataset_hash rather than ephemeral TMPDIR path.",
+    "no_test_outcome_based_subsetting": true,
+    "storage_gate": "Require completed250-trajectory native and coarse manifests plus cross-regime grouping and cross-resolution identity audit before scientific training. GPU-only staging and code checks may precede this gate.",
+    "durable_metadata_root": "./data_native_metadata",
+    "durable_results_root": "./generated/factorial_study",
+    "scratch_request": "--tmp=128G --constraint=fastscratch; require at least65GB free before staging; never redefine TMPDIR",
+    "staging_max_seconds": 7200,
+    "staging_budget_policy": "All GPU staging and smoke seconds count toward cumulative216000seconds. Each production allocation permits at most7200seconds for full250-trajectory native staging; register allocation before download. Only after fullstaging and identity checks complete, compute24-run budgets from actual cumulativeused seconds. Staging is neither free nor an allowance added to60hours.",
+    "restage_identity_policy": "Reuse frozen audit; verify all generated array hashes, data identity, source row and time joins. Require matching dataset_hash, then reuse identical durable manifest bytes. Physical paths may change only when scientific identities match.",
+    "fallback_reason": "Shared /pub metadata and write operations stalled during CPU job10000005; that job was cancelled. Node-local raw data plus durable HOME results preserve the full scientific scope.",
+    "smoke_data_policy": {
+      "purpose": "code/GPU feasibility only; not scientific training, calibration of final principal budgets, or full-data experiment completion",
+      "selection": "bounded small subset of existing frozen TRAIN-split rows for each declared grid; no validation/test rows",
+      "identity": "require row identity and exact expected frozen array SHA256 before use; preserve subset source records and hashes",
+      "result_label": "partial-data GPU smoke; explicitly record subset trajectory counts and IDs; never mark full250-trajectory staging complete",
+      "production_gate_unchanged": "All250coarse and250native records and fullcross-grid identity verification remain mandatory before principal scientific training."
+    },
+    "staging_revision_reason": "Preproduction full-data smoke encountered unexpectedly slow native-data I/O on the newly allocated A30 node. Use bounded frozen-TRAIN subset for code/GPU smoke and raise production staging deadline from1800to7200seconds; scientific data scope, variants, seeds, metrics and216000second totalcap remain unchanged."
+  },
+  "variant_specs": {
+    "field": {
+      "label": "A",
+      "lambda_flux": 0.0,
+      "project_mean_uy": false
+    },
+    "flux": {
+      "label": "B",
+      "lambda_flux": 0.01,
+      "project_mean_uy": false
+    },
+    "projected_field": {
+      "label": "C",
+      "lambda_flux": 0.0,
+      "project_mean_uy": true
+    },
+    "projected_flux": {
+      "label": "D",
+      "lambda_flux": 0.01,
+      "project_mean_uy": true
+    }
+  },
+  "release_policy": {
+    "prior_results_preserved": true,
+    "full_design_planned_runs": 24,
+    "primary_runs": 12,
+    "secondary_runs": 12,
+    "secondary_scope_change": "If full24run budget or native feasibility fails before first test, abort release for explicit prospective primary-only resolution; do not silently drop native after observing any outcomes. No budget expansion.",
+    "frozen_sources_directory": "factorial_study",
+    "old_sources_read_only": [
+      "long_study",
+      "long_study_60h"
+    ]
+  }
+}
